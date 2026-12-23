@@ -1,5 +1,8 @@
 # Unghost
 
+> [!IMPORTANT]
+> Unghost is retired. It gets no more updates or fixes. The last release, 1.1.0, stays available. To remove it, see [Uninstall](#uninstall).
+
 A tiny macOS menu bar app that clears the extra Claude icons a subagent swarm leaves in the Dock.
 
 The pinned Claude icon stays. This app has no Dock icon of its own. No settings window, no network access, no dependencies. One Swift file.
@@ -86,31 +89,23 @@ A login item wraps any new browser download under `~/.t3/tools` and `~/Library/C
 
 The proper fix belongs upstream: ship the headless shell inside a helper app bundle with `LSUIElement`, as every desktop Chromium build does, or disclaim responsibility for it when spawning.
 
+## Uninstall
+
+If you installed the guard, remove it first:
+
+1. Quit any agent that has a headless browser open.
+2. Get the latest version of this repository. Run `git pull` in your clone.
+3. Run `python3 guard/patch.py --uninstall`. It puts each browser back, then removes the login item and the guard library.
+
+Then remove the app:
+
+1. If **Open at Login** is ticked in the menu, untick it.
+2. Choose **Quit**.
+3. Run `brew uninstall --cask --zap unghost`, or delete `Unghost.app` from Applications.
+
 ## Requirements
 
 - macOS 13 Ventura or later
-
-## Contributing
-
-Issues and pull requests are welcome. The whole app lives in [`Sources/Unghost.swift`](Sources/Unghost.swift), and the aim is to keep it small and single purpose.
-
-## Releasing
-
-Push a tag such as `v1.4.0`. The Build workflow then:
-
-1. Builds the universal app with that version.
-2. Signs and notarises it, when the Developer ID secrets are set.
-3. Publishes `Unghost.zip` to a GitHub release.
-4. Updates the cask in [ndre-dev/homebrew-tap](https://github.com/ndre-dev/homebrew-tap), when `HOMEBREW_TAP_TOKEN` is set.
-
-| Secret | What it is |
-|---|---|
-| `DEVELOPER_ID_P12` | The Developer ID Application certificate and key, exported as `.p12` and base64 encoded |
-| `DEVELOPER_ID_P12_PASSWORD` | The password of that `.p12` |
-| `NOTARY_KEY` | The contents of an App Store Connect API key (`.p8`) |
-| `NOTARY_KEY_ID` | The ID of that key |
-| `NOTARY_ISSUER_ID` | The issuer ID shown with App Store Connect API keys |
-| `HOMEBREW_TAP_TOKEN` | A fine-grained token with write access to the contents of `homebrew-tap` only |
 
 ## License
 

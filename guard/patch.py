@@ -7,6 +7,7 @@ Dock inserts a tile for each launch. This wraps every chrome-headless-shell
 so its child processes skip the Launch Services check-in (see chsguard.c).
 
 Re-run after a browser download. A login item does that automatically.
+Run with --uninstall to put every browser back and remove the login item.
 The Claude and Codex functions below are kept for --restore and --check
 only; those binaries are no longer modified.
 """
@@ -141,6 +142,40 @@ def wrap_chromes():
             wrap_chrome(path)
         except Exception as error:
             log("chrome wrap failed %s: %s" % (path, error))
+
+
+def uninstall():
+    # Remove the login item first, so it cannot wrap a browser again.
+    if AGENT.exists():
+        domain = "gui/%s" % os.getuid()
+        subprocess.run(["launchctl", "bootout", domain, str(AGENT)], capture_output=True)
+        AGENT.unlink()
+        log("login item removed")
+    failed = False
+    for path in chrome_binaries():
+        real = Path(str(path) + ".real")
+        if not real.exists():
+            continue
+        try:
+            if path.stat().st_size < 1000000:
+                os.replace(str(real), str(path))
+                log("unwrapped %s" % path)
+            else:
+                # A re-download already put a full browser back.
+                real.unlink()
+                log("removed old copy %s" % real)
+        except OSError as error:
+            failed = True
+            log("unwrap failed %s: %s" % (path, error))
+    # A browser that is still wrapped cannot start without the library.
+    if failed:
+        raise SystemExit("some browsers are still wrapped, so the guard library was kept")
+    for path in (CHS_LIB, WRAP_BIN, DYLIB):
+        if path.exists():
+            path.unlink()
+            log("removed %s" % path)
+    if BACKUP_ROOT.exists():
+        log("old Claude and Codex copies are still in %s. Delete that folder if you do not need them." % BACKUP_ROOT)
 
 
 def agent_binaries():
@@ -432,6 +467,9 @@ def check_copy():
 
 
 def main(argv):
+    if "--uninstall" in argv:
+        uninstall()
+        return
     if "--restore" in argv:
         restore()
         return

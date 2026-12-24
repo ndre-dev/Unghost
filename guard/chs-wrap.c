@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 #ifndef CHS_GUARD_LIB
-#define CHS_GUARD_LIB "/Users/andre/.local/lib/libchsguard.dylib"
+#error "Set CHS_GUARD_LIB to the guard library path. guard/patch.py does this."
 #endif
 
 int main(int argc, char **argv) {
